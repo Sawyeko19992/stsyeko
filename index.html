@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ဆွေထူးဆု - လယ်ယာသုံးစက်ပစ္စည်း ထုတ်လုပ်ရေးနှင့် စီမံခန့်ခွဲမှုစနစ် (STS ERP)</title>
+  <meta name="description"
+    content="ဆွေထူးဆု လယ်ယာသုံးစက်ပစ္စည်းထုတ်လုပ်ခြင်းလုပ်ငန်းအတွက် ဘဏ္ဍာရေးနှင့် စက်ရုံလုပ်ငန်းစီမံခန့်ခွဲရေးစနစ်">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="brand-section">
+        <img src="./assets/logo.png" alt="Swe Htoo Shu Industrial Logo" class="brand-logo-img">
+        <div class="brand-info">
+          <h2 data-i18n="brandName">ဆွေထူးဆု</h2>
+          <p data-i18n="brandSubtitle">လယ်ယာသုံးစက်ပစ္စည်း ERP</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span data-i18n="navDashboard">ပင်မစာမျက်နှာ</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="finance">
+          <i class="fa-solid fa-wallet"></i>
+          <span data-i18n="navFinance">ဘဏ္ဍာရေးစာရင်း</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="manufacturing">
+          <i class="fa-solid fa-gears"></i>
+          <span data-i18n="navManufacturing">စက်ပစ္စည်းထုတ်လုပ်မှု</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="inventory">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span data-i18n="navInventory">ကုန်ကြမ်းနှင့် ကုန်ချော</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="sales">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span data-i18n="navSales">အရောင်းနှင့် ဘောက်ချာ</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="customers">
+          <i class="fa-solid fa-users"></i>
+          <span data-i18n="navCustomers">ဖောက်သည်နှင့် အကြွေး</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="payroll">
+          <i class="fa-solid fa-user-gear"></i>
+          <span data-i18n="navPayroll">လစာနှင့် ဝန်ထမ်း</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="reports">
+          <i class="fa-solid fa-file-waveform"></i>
+          <span data-i18n="navReports">ဘဏ္ဍာရေး အစီရင်ခံစာ</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span data-i18n="navSettings">စနစ်ဆက်တင်များ</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>
+          <span class="company-status-dot"></span>
+          <span>STS Factory Active</span>
+        </div>
+        <span style="font-size: 11px;">v2.4</span>
+      </div>
+    </aside>
+
+    <!-- Main Content App -->
+    <main class="app-main">
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="page-title-badge">
+            <h1 id="currentPageTitle">ပင်မစာမျက်နှာ</h1>
+            <span data-i18n="tagline">အရည်အသွေးမြင့် လယ်ယာသုံးစက်ကိရိယာများ ထုတ်လုပ်ဖြန့်ချီရေး</span>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="globalSearchInput" placeholder="ရှာဖွေရန် (ဘောက်ချာ၊ စက်ပစ္စည်း၊ အမည်)..."
+            data-i18n="searchPlaceholder">
+        </div>
+
+        <div class="header-right">
+          <button class="quick-action-btn" onclick="openNewSaleModal()">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="btnNewSale">+ အရောင်းဘောက်ချာ</span>
+          </button>
+
+          <!-- User Profile & Auth Button -->
+          <div class="user-profile-btn" onclick="openAuthModal('login')"
+            title="အကောင့်ပြောင်းရန် / ဝင်ရောက်ရန် နှိပ်ပါ">
+            <div class="user-avatar" id="headerUserAvatar">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="user-text-info">
+              <span class="user-name-display" id="headerUserName">စောရဲကိုဦး</span>
+              <span class="user-role-display" id="headerUserRole">စက်ရုံမှူး / Admin</span>
+            </div>
+            <button class="btn-logout" onclick="event.stopPropagation(); handleLogout();" title="အကောင့်မှ ထွက်မည်">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="lang-switch-group">
+            <button class="lang-btn active" data-lang="my">မြန်မာ</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+          </div>
+
+          <!-- Theme Mode Toggle -->
+          <button class="theme-toggle-btn" id="themeToggleBtn" title="Theme Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="content-wrapper">
+
+        <!-- ================= VIEW 1: DASHBOARD ================= -->
+        <section class="tab-view active" id="view-dashboard">
+          <!-- KPI Cards Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-income">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiTotalRevenue">စုစုပေါင်း ဝင်ငွေ</span>
+                <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+              </div>
+              <div class="kpi-value" id="dashTotalRevenue">0 ကျပ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-circle-check"></i> စက်ပစ္စည်းရောင်းရငွေနှင့် ဝန်ဆောင်ခ</div>
+            </div>
+
+            <div class="kpi-card kpi-expense">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiTotalExpense">စုစုပေါင်း အသုံးစရိတ်</span>
+                <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+              </div>
+              <div class="kpi-value" id="dashTotalExpense">0 ကျပ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-cube"></i> ကုန်ကြမ်း၊ လျှပ်စစ်နှင့် လုပ်ခစရိတ်</div>
+            </div>
+
+            <div class="kpi-card kpi-profit">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiNetProfit">အသားတင် အမြတ်</span>
+                <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+              </div>
+              <div class="kpi-value amount-income" id="dashNetProfit">0 ကျပ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-chart-line"></i> စုစုပေါင်း ဝင်ငွေ - အသုံးစရိတ်</div>
+            </div>
+
+            <div class="kpi-card kpi-receivable">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiReceivables">ရရန်ရှိငွေ (အကြွေးလက်ကျန်)</span>
+                <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+              </div>
+              <div class="kpi-value" id="dashReceivables">0 ကျပ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-clock-rotate-left"></i> တောင်သူများထံမှ ရရန်ရှိငွေ</div>
+            </div>
+
+            <div class="kpi-card kpi-cash">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiCashBalance">ငွေသားနှင့် ဘဏ်လက်ကျန်</span>
+                <div class="kpi-icon"><i class="fa-solid fa-building-columns"></i></div>
+              </div>
+              <div class="kpi-value" id="dashCashBalance">0 ကျပ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-shield-halved"></i> ဘဏ်နှင့် ကေပေး အကောင့်များ</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiActiveBatches">လည်ပတ်ဆဲ ထုတ်လုပ်မှု</span>
+                <div class="kpi-icon" style="background-color: var(--primary-light); color: var(--primary);"><i
+                    class="fa-solid fa-industry"></i></div>
+              </div>
+              <div class="kpi-value" id="dashActiveBatches">0 သုတ်</div>
+              <div class="kpi-footer"><i class="fa-solid fa-circle-notch fa-spin"></i> စက်ရုံထုတ်လုပ်ဆဲ အသုတ်များ</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label" data-i18n="kpiLowStockAlert">ကုန်ကြမ်းလက်ကျန်နည်း</span>
+                <div class="kpi-icon" style="background-color: var(--danger-bg); color: var(--danger);"><i
+                    class="fa-solid fa-triangle-exclamation"></i></div>
+              </div>
+              <div class="kpi-value" id="dashLowStock" style="color: var(--danger);">0 မျိုး</div>
+              <div class="kpi-footer"><i class="fa-solid fa-bell"></i> ပြန်လည်မှာယူရန် လိုအပ်သည်များ</div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="charts-grid">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-chart-column"></i> <span data-i18n="chartRevenueVsExpense">လအလိုက် ဝင်ငွေနှင့်
+                    ကုန်ကျစရိတ် နှိုင်းယှဉ်ချက်</span></h3>
+              </div>
+              <div style="height: 280px; position: relative;">
+                <canvas id="chartRevenueExpense"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-chart-pie"></i> <span
+                    data-i18n="chartMachinerySales">စက်ပစ္စည်းအမျိုးအစားအလိုက် ရောင်းအား</span></h3>
+              </div>
+              <div style="height: 280px; position: relative;">
+                <canvas id="chartMachinerySales"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tables Grid -->
+          <div class="charts-grid">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-list-check"></i> <span data-i18n="recentTransactions">လတ်တလော ငွေစာရင်း
+                    လှုပ်ရှားမှုများ</span></h3>
+                <button class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;"
+                  onclick="switchTab('finance')">
+                  <span data-i18n="viewAll">အားလုံးကြည့်မည်</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="tableDate">ရက်စွဲ</th>
+                      <th data-i18n="tableType">အမျိုးအစား</th>
+                      <th data-i18n="tableCategory">ခေါင်းစဉ်</th>
+                      <th data-i18n="tableDescription">အကြောင်းအရာ</th>
+                      <th data-i18n="tableAmount">ပမာဏ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentTxTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-industry"></i> <span data-i18n="recentProduction">လက်ရှိ
+                    ထုတ်လုပ်မှုအခြေအနေများ</span></h3>
+                <button class="btn btn-outline" style="padding: 4px 10px; font-size: 12px;"
+                  onclick="switchTab('manufacturing')">
+                  <span data-i18n="viewAll">အားလုံးကြည့်မည်</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="batchCode">အသုတ်</th>
+                      <th data-i18n="machineModel">စက်ပစ္စည်း</th>
+                      <th data-i18n="targetQty">အရေအတွက်</th>
+                      <th data-i18n="tableStatus">အခြေအနေ</th>
+                      <th data-i18n="unitCost">ကုန်ကျစရိတ်</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashActiveProdTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: FINANCE ================= -->
+        <section class="tab-view" id="view-finance">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="financeOverview">ဘဏ္ဍာရေး ခြုံငုံသုံးသပ်ချက်
+              </h2>
+              <p style="font-size: 13px; color: var(--text-muted);">ဘဏ်စာရင်းလက်ကျန်များနှင့် ဝင်ငွေ၊ အသုံးစရိတ်များကို
+                အချိန်နှင့်တပြေးညီ စီမံခန့်ခွဲခြင်း</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button class="btn btn-primary" onclick="openAddTransactionModal('Income')">
+                <i class="fa-solid fa-plus"></i> <span data-i18n="btnAddIncome">+ ဝင်ငွေ ထည့်မည်</span>
+              </button>
+              <button class="btn btn-danger" onclick="openAddTransactionModal('Expense')">
+                <i class="fa-solid fa-minus"></i> <span data-i18n="btnAddExpense">+ အသုံးစရိတ် ထည့်မည်</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bank Accounts Grid -->
+          <div class="accounts-grid" id="financeBankGrid"></div>
+
+          <!-- Filter & Transactions Table -->
+          <div class="panel-card">
+            <div class="filter-bar">
+              <div class="filter-group">
+                <label style="font-size: 13px; font-weight: 600;" data-i18n="tableType">အမျိုးအစား စစ်ထုတ်ရန်:</label>
+                <select class="filter-select" id="txFilterType" onchange="renderFinance()">
+                  <option value="All" data-i18n="filterAll">အားလုံး</option>
+                  <option value="Income" data-i18n="filterIncome">ဝင်ငွေ (Income)</option>
+                  <option value="Expense" data-i18n="filterExpense">အသုံးစရိတ် (Expense)</option>
+                </select>
+              </div>
+              <div style="font-size: 13px; color: var(--text-muted);">
+                <i class="fa-solid fa-shield-halved"></i> ဒေတာများကို ကွန်ပျူတာထဲတွင် လုံခြုံစွာ သိမ်းဆည်းထားပါသည်
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="tableDate">ရက်စွဲ</th>
+                    <th data-i18n="tableType">အမျိုးအစား</th>
+                    <th data-i18n="tableCategory">ခေါင်းစဉ်</th>
+                    <th data-i18n="tableDescription">အကြောင်းအရာ</th>
+                    <th data-i18n="tableAccount">ငွေစာရင်း/ဘဏ်</th>
+                    <th data-i18n="tableAmount">ပမာဏ (ကျပ်)</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="financeTxTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: MANUFACTURING & BOM ================= -->
+        <section class="tab-view" id="view-manufacturing">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="manufacturingTitle">စက်ပစ္စည်း ထုတ်လုပ်မှုနှင့်
+                ကုန်ကျစရိတ် စီမံခန့်ခွဲမှု (BOM)</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">သံထည်၊ အင်ဂျင်၊ လုပ်အားခ၊ စက်ရုံလည်ပတ်စရိတ်များ
+                တွက်ချက်ခြင်းနှင့် ထုတ်လုပ်မှုအသုတ်များ</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="openNewBatchModal()">
+                <i class="fa-solid fa-hammer"></i> <span data-i18n="btnNewBatch">+ ထုတ်လုပ်မှုအသုတ်သစ် စတင်မည်</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mfgBatchListContainer"></div>
+        </section>
+
+        <!-- ================= VIEW 4: INVENTORY ================= -->
+        <section class="tab-view" id="view-inventory">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="inventoryTitle">ကုန်ကြမ်းနှင့် ကုန်ချော
+                ပစ္စည်းလက်ကျန် စီမံမှု</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">သံပြား၊ အင်ဂျင်၊ ဂီယာဘောက်စ် ကုန်ကြမ်းများနှင့်
+                ကုန်ချောစက်ပစ္စည်းများ စာရင်း</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="openAddRawMaterialModal()">
+                <i class="fa-solid fa-plus"></i> <span data-i18n="btnAddRawMaterial">+ ကုန်ကြမ်းပစ္စည်းသစ်</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Raw Materials Section -->
+          <div class="panel-card" style="margin-bottom: 24px;">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-cubes-stacked"></i> <span data-i18n="rawMaterialsTab">ကုန်ကြမ်းသိုလှောင်ရုံ (Raw
+                  Materials Warehouse)</span></h3>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="itemCode">ကုဒ်</th>
+                    <th data-i18n="itemName">ပစ္စည်းအမည်</th>
+                    <th data-i18n="tableCategory">အမျိုးအစား</th>
+                    <th data-i18n="currentStock">လက်ကျန်</th>
+                    <th data-i18n="unitPrice">ဝယ်ဈေး/တစ်ယူနစ်</th>
+                    <th data-i18n="totalValuation">စုစုပေါင်းတန်ဖိုး</th>
+                    <th data-i18n="stockStatus">အခြေအနေ</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryRawTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Finished Goods Machinery Section -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3><i class="fa-solid fa-tractor"></i> <span data-i18n="finishedGoodsTab">ကုန်ချော စက်ပစ္စည်းများ
+                  (Finished Machinery Stock)</span></h3>
+            </div>
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="itemCode">မော်ဒယ်ကုဒ်</th>
+                    <th data-i18n="machineModel">စက်ပစ္စည်းအမည်</th>
+                    <th data-i18n="tableCategory">အမျိုးအစား</th>
+                    <th data-i18n="currentStock">လက်ကျန် စက်အရေအတွက်</th>
+                    <th data-i18n="suggestedPrice">သတ်မှတ်ရောင်းဈေး</th>
+                    <th data-i18n="totalValuation">စုစုပေါင်းရောင်းရငွေတန်ဖိုး</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryFinishedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: SALES & INVOICES ================= -->
+        <section class="tab-view" id="view-sales">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="salesTitle">အရောင်းနှင့် ပြေစာ/ဘောက်ချာ
+                ထုတ်ပေးခြင်း</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">တောင်သူများနှင့် အရောင်းဆိုင်များသို့ လက်ငင်း/အရစ်ကျ
+                စက်ပစ္စည်း ရောင်းချမှုစာရင်း</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="openNewSaleModal()">
+                <i class="fa-solid fa-file-invoice"></i> <span data-i18n="btnNewSale">+ အရောင်းဘောက်ချာဖွင့်မည်</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="invoiceNo">ဘောက်ချာ အမှတ်</th>
+                    <th data-i18n="saleDate">ရက်စွဲ</th>
+                    <th data-i18n="customerName">ဝယ်ယူသူ</th>
+                    <th>ဝယ်ယူသည့် စက်ပစ္စည်း</th>
+                    <th data-i18n="totalAmount">စုစုပေါင်းကျသင့်ငွေ</th>
+                    <th data-i18n="paidAmount">ပေးသွင်းငွေ</th>
+                    <th data-i18n="remainingDue">ကျန်ငွေ</th>
+                    <th data-i18n="tableStatus">အခြေအနေ</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="salesInvoiceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: CUSTOMERS & RECEIVABLES ================= -->
+        <section class="tab-view" id="view-customers">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="customersTitle">ဖောက်သည်များနှင့် အကြွေးစာရင်း
+              </h2>
+              <p style="font-size: 13px; color: var(--text-muted);">တောင်သူကြီးများနှင့် ကိုယ်စားလှယ်များထံမှ
+                ငွေကောက်ခံရန် ကျန်ရှိသော အကြွေးစာရင်းများ</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="openAddCustomerModal()">
+                <i class="fa-solid fa-user-plus"></i> <span data-i18n="btnAddCustomer">+ ဖောက်သည်သစ် စာရင်းသွင်း</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="customerName">ဖောက်သည်အမည်</th>
+                    <th data-i18n="phone">ဖုန်းနံပါတ်</th>
+                    <th data-i18n="location">လိပ်စာ / ဒေသ</th>
+                    <th>ဝယ်ယူမှု စုစုပေါင်း</th>
+                    <th>ပေးချေပြီးငွေ</th>
+                    <th data-i18n="kpiReceivables">ရရန်ရှိငွေ (အကြွေး)</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="customerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 7: PAYROLL & STAFF ================= -->
+        <section class="tab-view" id="view-payroll">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="payrollTitle">စက်ရုံဝန်ထမ်းနှင့် လစာ/လုပ်ခ
+                စီမံခန့်ခွဲမှု</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">စက်ရုံမှူး၊ ဝရိန်ပညာရှင်၊ စက်ပြင်ဆရာနှင့်
+                စာရင်းကိုင်များ လစာပေးချေမှု</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" onclick="openAddEmployeeModal()">
+                <i class="fa-solid fa-user-tie"></i> <span data-i18n="btnAddEmployee">+ ဝန်ထမ်းသစ် ထည့်မည်</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="table-responsive">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="empName">ဝန်ထမ်းအမည်</th>
+                    <th data-i18n="empRole">ရာထူး / တာဝန်</th>
+                    <th data-i18n="phone">ဖုန်းနံပါတ်</th>
+                    <th data-i18n="baseSalary">အခြေခံလစာ</th>
+                    <th data-i18n="overtime">ထောက်ပံ့ကြေး/ဘောနပ်စ်</th>
+                    <th data-i18n="deductions">ဖြတ်တောက်ငွေ</th>
+                    <th data-i18n="netPay">အသားတင်ရငွေ</th>
+                    <th data-i18n="tableActions">လုပ်ဆောင်ချက်</th>
+                  </tr>
+                </thead>
+                <tbody id="payrollTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 8: REPORTS & STATEMENTS ================= -->
+        <section class="tab-view" id="view-reports">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="reportsTitle">ဘဏ္ဍာရေး အစီရင်ခံစာနှင့်
+                စာရင်းရှင်းတမ်းများ</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">အရှုံးအမြတ် စာရင်းရှင်းတမ်း (P&L) နှင့် ဘဏ္ဍာရေး
+                အနှစ်ချုပ်</p>
+            </div>
+            <div>
+              <button class="btn btn-outline" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> <span data-i18n="printReport">အစီရင်ခံစာ ပရင့်ထုတ်မည်</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="reportPnlContainer"></div>
+        </section>
+
+        <!-- ================= VIEW 9: SETTINGS ================= -->
+        <section class="tab-view" id="view-settings">
+          <div class="panel-header" style="border: none; margin-bottom: 12px;">
+            <div>
+              <h2 style="font-size: 22px; font-weight: 700;" data-i18n="settingsTitle">စနစ် ဆက်တင်များ</h2>
+              <p style="font-size: 13px; color: var(--text-muted);">လုပ်ငန်းအချက်အလက်များနှင့် ဒေတာ အရန်သိမ်းဆည်းခြင်း
+                (Backup & Restore)</p>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-building"></i> <span data-i18n="companyProfile">လုပ်ငန်း အချက်အလက်များ</span>
+                </h3>
+              </div>
+              <form id="companyProfileForm" onsubmit="saveCompanyProfile(event)">
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label data-i18n="companyNameMy">လုပ်ငန်းအမည် (မြန်မာ)</label>
+                  <input type="text" class="form-input" id="setCompanyMy" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label data-i18n="companyNameEn">လုပ်ငန်းအမည် (အင်္ဂလိပ်)</label>
+                  <input type="text" class="form-input" id="setCompanyEn" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label>မှတ်ပုံတင်အမှတ် (Registration No)</label>
+                  <input type="text" class="form-input" id="setCompanyReg" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label data-i18n="address">စက်ရုံလိပ်စာ</label>
+                  <textarea class="form-textarea" id="setCompanyAddress" rows="3" required></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 18px;">
+                  <label data-i18n="contactPhone">ဆက်သွယ်ရန်ဖုန်း</label>
+                  <input type="text" class="form-input" id="setCompanyPhone" required>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btnSave">သိမ်းဆည်းမည်</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-database"></i> <span data-i18n="backupRestore">ဒေတာ အရန်သိမ်းဆည်းခြင်း</span>
+                </h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <p style="font-size: 13.5px; color: var(--text-muted);">
+                  စနစ်အတွင်းရှိ ဘဏ္ဍာရေး၊ အရောင်း၊ စက်ပစ္စည်းထုတ်လုပ်မှုနှင့် ကုန်ကြမ်းဒေတာအားလုံးကို
+                  မိမိကွန်ပျူတာထဲသို့ JSON ဖိုင်အဖြစ် ဒေါင်းလုဒ်ရယူနိုင်ပါသည်။
+                </p>
+                <button class="btn btn-outline" onclick="handleExportBackup()">
+                  <i class="fa-solid fa-download"></i> <span data-i18n="exportData">ဒေတာ အရန်သိမ်းဆည်းမည် (Export
+                    JSON)</span>
+                </button>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+                  <label style="font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block;"
+                    data-i18n="importData">ဒေတာ ပြန်လည်ထည့်သွင်းရန် (Import)</label>
+                  <input type="file" id="importFileInput" accept=".json" onchange="handleImportBackup(event)"
+                    style="font-size: 13px;">
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+                  <h4 style="color: var(--danger); font-size: 14px; margin-bottom: 8px;" data-i18n="dangerZone">အရေးကြီး
+                    လုပ်ဆောင်ချက်များ</h4>
+                  <button class="btn btn-danger" onclick="handleResetData()">
+                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="resetData">မူလနမူနာဒေတာ ပြန်ထားရန်</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-card" style="grid-column: 1 / -1;">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-users-gear"></i> <span>စနစ်အသုံးပြုသူ အကောင့်များ စီမံခန့်ခွဲခြင်း (User
+                    Accounts)</span></h3>
+                <button class="btn btn-primary" type="button" onclick="openAddUserModal()">
+                  <i class="fa-solid fa-user-plus"></i> <span>+ အကောင့်အသစ် ထည့်မည်</span>
+                </button>
+              </div>
+              <div style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;">
+                စနစ်အသုံးပြုသူများ၏ အမည်၊ Username၊ ဖုန်းနံပါတ်၊ ရာထူးနှင့် Password (စကားဝှက်) များကို ဤနေရာတွင်
+                စိတ်ကြိုက် ပြင်ဆင်ပြောင်းလဲနိုင်ပါသည်။
+              </div>
+              <div class="demo-chips-grid" id="settingsUserAccountsContainer"
+                style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+                <!-- User account cards rendered dynamically from js/app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Transaction Modal (Income / Expense) -->
+  <div class="modal-overlay" id="modalTransaction">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="txModalTitle">ငွေစာရင်း ထည့်သွင်းခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalTransaction')">&times;</button>
+      </div>
+      <form onsubmit="saveTransactionFromModal(event)">
+        <input type="hidden" id="txTypeInput" value="Income">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="tableDate">ရက်စွဲ</label>
+              <input type="date" class="form-input" id="txDateInput" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="tableCategory">အမျိုးအစား ခေါင်းစဉ်</label>
+              <select class="form-select" id="txCategorySelect" required></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="tableAccount">ငွေစာရင်း / ဘဏ်အကောင့်</label>
+            <select class="form-select" id="txAccountSelect" required></select>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="tableAmount">ငွေပမာဏ (ကျပ်)</label>
+            <input type="number" class="form-input" id="txAmountInput" placeholder="ဥပမာ- 5000000" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="tableDescription">အကြောင်းအရာ အသေးစိတ်</label>
+            <textarea class="form-textarea" id="txDescInput" rows="2" placeholder="အကြောင်းအရာ ရိုက်ထည့်ပါ..."
+              required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalTransaction')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. New Manufacturing Batch Modal -->
+  <div class="modal-overlay" id="modalNewBatch">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 data-i18n="btnNewBatch">+ ထုတ်လုပ်မှုအသုတ်သစ် စတင်မည်</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalNewBatch')">&times;</button>
+      </div>
+      <form onsubmit="saveNewBatch(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="machineModel">စက်ပစ္စည်း မော်ဒယ်</label>
+              <select class="form-select" id="batchModelSelect" onchange="updateBatchCostPreview()" required></select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="targetQty">ထုတ်လုပ်မည့် အရေအတွက် (စီး)</label>
+              <input type="number" class="form-input" id="batchQtyInput" value="2" min="1"
+                oninput="updateBatchCostPreview()" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="startDate">စတင်သည့်ရက်</label>
+              <input type="date" class="form-input" id="batchStartDateInput" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="estEndDate">ပြီးစီးမည့် ခန့်မှန်းရက်</label>
+              <input type="date" class="form-input" id="batchEndDateInput" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>ထုတ်လုပ်မှု မှတ်ချက်</label>
+            <input type="text" class="form-input" id="batchNotesInput"
+              placeholder="ဥပမာ- ပဲခူးတိုင်းတောင်သူများ အကြိုမှာယူမှုအတွက်">
+          </div>
+
+          <!-- Costing Preview -->
+          <div
+            style="background: var(--bg-card-subtle); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+            <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--primary);">ခန့်မှန်း ကုန်ကျစရိတ် တွက်ချက်မှု
+              (BOM Cost Estimation)</h4>
+            <div
+              style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 13px; margin-bottom: 10px;">
+              <div>ကုန်ကြမ်းစရိတ်: <strong id="previewMatCost">0 ကျပ်</strong></div>
+              <div>လုပ်အားခ: <strong id="previewLaborCost">0 ကျပ်</strong></div>
+              <div>စက်ရုံလည်ပတ်စရိတ်: <strong id="previewOverheadCost">0 ကျပ်</strong></div>
+            </div>
+            <div
+              style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border-color); padding-top: 10px; font-size: 14px;">
+              <div>စုစုပေါင်းကုန်ကျစရိတ်: <strong id="previewTotalCost" style="color: var(--primary);">0 ကျပ်</strong>
+              </div>
+              <div>စက်တစ်စီးကုန်ကျစရိတ် (Unit Cost): <strong id="previewUnitCost" style="color: var(--primary);">0
+                  ကျပ်</strong></div>
+              <div>ရောင်းဈေး: <strong id="previewSuggestedPrice" style="color: var(--accent-gold);">0 ကျပ်</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalNewBatch')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">ထုတ်လုပ်မှု စတင်မည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Add Raw Material Modal -->
+  <div class="modal-overlay" id="modalAddRawMaterial">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="btnAddRawMaterial">+ ကုန်ကြမ်းပစ္စည်းသစ် ထည့်သွင်းခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalAddRawMaterial')">&times;</button>
+      </div>
+      <form onsubmit="saveRawMaterial(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label data-i18n="itemName">ကုန်ကြမ်းပစ္စည်းအမည်</label>
+            <input type="text" class="form-input" id="rmNameInput" placeholder="ဥပမာ- သံပြား 5mm" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="tableCategory">အမျိုးအစား</label>
+              <select class="form-select" id="rmCategoryInput" required>
+                <option value="Steel">Steel (သံထည်/သံပြား)</option>
+                <option value="Engine">Engine (ဒီဇယ်အင်ဂျင်)</option>
+                <option value="Transmission">Transmission (ဂီယာ/ဘီး)</option>
+                <option value="Hardware">Hardware (ဘောဗား/မူလီ)</option>
+                <option value="Finishing">Finishing (ဆေးနှင့် သံချေးတက်ကာ)</option>
+                <option value="Spare Parts">Spare Parts (အပိုပစ္စည်းများ)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="unit">ယူနစ်</label>
+              <input type="text" class="form-input" id="rmUnitInput" placeholder="ဥပမာ- ချပ်၊ ချောင်း၊ လုံး" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="currentStock">လက်ရှိလက်ကျန်</label>
+              <input type="number" class="form-input" id="rmStockInput" value="10" min="0" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="unitPrice">ဝယ်ဈေး / တစ်ယူနစ် (ကျပ်)</label>
+              <input type="number" class="form-input" id="rmCostInput" placeholder="ဥပမာ- 150000" min="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="reorderLevel">အနည်းဆုံး သတိပေးလက်ကျန်</label>
+            <input type="number" class="form-input" id="rmReorderInput" value="5" min="1" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalAddRawMaterial')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. New Sales Invoice Modal -->
+  <div class="modal-overlay" id="modalNewSale">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 data-i18n="btnNewSale">+ အရောင်းဘောက်ချာ အသစ်ဖွင့်ခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalNewSale')">&times;</button>
+      </div>
+      <form onsubmit="saveNewSale(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="saleDate">ရောင်းချသည့် ရက်စွဲ</label>
+              <input type="date" class="form-input" id="saleDateInput" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="customerName">ဝယ်ယူသူ / တောင်သူ</label>
+              <select class="form-select" id="saleCustomerSelect" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="machineModel">ရောင်းချမည့် စက်ပစ္စည်း</label>
+              <select class="form-select" id="saleModelSelect" onchange="updateSalePriceCalculation()"
+                required></select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="targetQty">အရေအတွက် (စီး)</label>
+              <input type="number" class="form-input" id="saleQtyInput" value="1" min="1"
+                oninput="updateSalePriceCalculation()" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>လျှော့ဈေး / Discount (ကျပ်)</label>
+              <input type="number" class="form-input" id="saleDiscountInput" value="0" min="0"
+                oninput="updateSalePriceCalculation()">
+            </div>
+            <div class="form-group">
+              <label data-i18n="paymentType">ငွေပေးချေမှုပုံစံ</label>
+              <select class="form-select" id="salePaymentTypeSelect" onchange="updateSalePriceCalculation()" required>
+                <option value="Cash" data-i18n="paymentCash">လက်ငင်းပေးချေမှု (Full Cash)</option>
+                <option value="Installment" data-i18n="paymentInstallment">အရစ်ကျစနစ် (Installment)</option>
+                <option value="Credit" data-i18n="paymentCredit">အကြွေး (Full Credit)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="paidAmount">လက်ငင်း ပေးသွင်းငွေ (ကျပ်)</label>
+              <input type="number" class="form-input" id="salePaidAmountInput" oninput="updateSalePriceCalculation()"
+                required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="tableAccount">ငွေလက်ခံမည့် စာရင်း/ဘဏ်</label>
+              <select class="form-select" id="saleAccountSelect" required></select>
+            </div>
+          </div>
+
+          <div
+            style="background: var(--bg-card-subtle); padding: 14px; border-radius: var(--radius-md); display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;">
+            <div>စုစုပေါင်းကျသင့်ငွေ: <span id="saleTotalAmountDisplay" style="color: var(--primary);">0 ကျပ်</span>
+            </div>
+            <div>ပေးရန်ကျန်ငွေ (အကြွေး): <span id="saleDueAmountDisplay" style="color: var(--danger);">0 ကျပ်</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>မှတ်ချက် (ဘောက်ချာပေါ်တွင် ဖော်ပြရန်)</label>
+            <input type="text" class="form-input" id="saleNotesInput" placeholder="ဥပမာ- (၁) နှစ် အာမခံ ပါဝင်သည်။">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalNewSale')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">ဘောက်ချာ သိမ်းဆည်း & ထုတ်ပေးမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Printable Voucher Modal -->
+  <div class="modal-overlay" id="modalPrintVoucher">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-print"></i> ပြေစာ / ဘောက်ချာ အစမ်းကြည့်ရှုခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalPrintVoucher')">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 0;">
+        <div id="printableVoucherContent"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalPrintVoucher')">ပိတ်မည်</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> ပရင့်ထုတ်မည် / Print PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Add Customer Modal -->
+  <div class="modal-overlay" id="modalAddCustomer">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="btnAddCustomer">+ ဖောက်သည်သစ် စာရင်းသွင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalAddCustomer')">&times;</button>
+      </div>
+      <form onsubmit="saveNewCustomer(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label data-i18n="customerName">ဖောက်သည်/တောင်သူ အမည်</label>
+            <input type="text" class="form-input" id="custNameInput"
+              placeholder="ဥပမာ- ဦးသန်းဌေး (ရွှေစပါး စိုက်ပျိုးရေး)" required>
+          </div>
+          <div class="form-group">
+            <label data-i18n="phone">ဖုန်းနံပါတ်</label>
+            <input type="text" class="form-input" id="custPhoneInput" placeholder="ဥပမာ- 09-450012345" required>
+          </div>
+          <div class="form-group">
+            <label data-i18n="location">လိပ်စာ / မြို့နယ်</label>
+            <textarea class="form-textarea" id="custAddressInput" rows="2"
+              placeholder="ဥပမာ- သာယာဝတီမြို့နယ်၊ ပဲခူးတိုင်း" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalAddCustomer')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Pay Debt Modal -->
+  <div class="modal-overlay" id="modalPayDebt">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="btnPayDebt">အကြွေးဆပ်ငွေ လက်ခံခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalPayDebt')">&times;</button>
+      </div>
+      <form onsubmit="savePayDebt(event)">
+        <input type="hidden" id="debtCustIdInput">
+        <div class="modal-body">
+          <div
+            style="background: var(--bg-card-subtle); padding: 14px; border-radius: var(--radius-md); margin-bottom: 10px;">
+            <div>ဖောက်သည်: <strong id="debtCustNameDisplay" style="color: var(--primary);"></strong></div>
+            <div style="margin-top: 6px;">လက်ရှိရရန်ရှိငွေ (အကြွေးကျန်): <strong id="debtTotalDueDisplay"
+                style="color: var(--danger); font-size: 16px;"></strong></div>
+          </div>
+          <div class="form-group">
+            <label>ပေးသွင်းမည့် ငွေပမာဏ (ကျပ်)</label>
+            <input type="number" class="form-input" id="debtPayAmountInput" min="1" required>
+          </div>
+          <div class="form-group">
+            <label data-i18n="tableAccount">ငွေလက်ခံမည့် စာရင်း/ဘဏ်</label>
+            <select class="form-select" id="debtAccountSelect" required></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalPayDebt')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">ငွေလက်ခံ သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Add Employee Modal -->
+  <div class="modal-overlay" id="modalAddEmployee">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 data-i18n="btnAddEmployee">+ ဝန်ထမ်းသစ် ထည့်သွင်းခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalAddEmployee')">&times;</button>
+      </div>
+      <form onsubmit="saveNewEmployee(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label data-i18n="empName">ဝန်ထမ်းအမည်</label>
+            <input type="text" class="form-input" id="empNameInput" placeholder="ဥပမာ- ကိုအောင်နိုင်" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="empRole">ရာထူး / တာဝန်</label>
+              <input type="text" class="form-input" id="empRoleInput" placeholder="ဥပမာ- ဝရိန်ကျွမ်းကျင်" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="phone">ဖုန်းနံပါတ်</label>
+              <input type="text" class="form-input" id="empPhoneInput" placeholder="09-xxxxxxxxx" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="baseSalary">အခြေခံလစာ (ကျပ်)</label>
+              <input type="number" class="form-input" id="empSalaryInput" placeholder="800000" min="0" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="overtime">ထောက်ပံ့ကြေး (ကျပ်)</label>
+              <input type="number" class="form-input" id="empAllowancesInput" value="50000" min="0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalAddEmployee')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. Edit / Manage User Account Modal -->
+  <div class="modal-overlay" id="modalEditUser">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="editUserModalTitle"><i class="fa-solid fa-user-pen"></i> အသုံးပြုသူ အကောင့်ပြင်ဆင်ခြင်း</h3>
+        <button class="modal-close-btn" onclick="closeModal('modalEditUser')">&times;</button>
+      </div>
+      <form onsubmit="saveUserAccount(event)">
+        <input type="hidden" id="editUserIdInput">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>အမည် အပြည့်အစုံ</label>
+            <input type="text" class="form-input" id="editFullNameInput" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>အသုံးပြုသူအမည် (Username)</label>
+              <input type="text" class="form-input" id="editUsernameInput" placeholder="ဥပမာ- admin" required>
+            </div>
+            <div class="form-group">
+              <label>ဖုန်းနံပါတ်</label>
+              <input type="text" class="form-input" id="editPhoneInput" placeholder="09-xxxxxxxx">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>ရာထူး / အခန်းကဏ္ဍ (Role)</label>
+            <select class="form-select" id="editRoleSelect" required>
+              <option value="admin">စက်ရုံမှူး / Admin (Factory Manager)</option>
+              <option value="accountant">စာရင်းကိုင် / ဘဏ္ဍာရေး (Accountant)</option>
+              <option value="supervisor">စက်ရုံကြီးကြပ်ရေးမှူး (Production Supervisor)</option>
+              <option value="sales">အရောင်းကိုယ်စားလှယ် (Sales Officer)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>စကားဝှက် / Password (အသစ်ထားလိုပါက ရိုက်ထည့်ပါ)</label>
+              <div style="position: relative;">
+                <input type="password" class="form-input" id="editPasswordInput" placeholder="••••••••"
+                  style="width: 100%; padding-right: 36px;" required>
+                <button type="button" onclick="togglePasswordVisibility('editPasswordInput')"
+                  style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-muted);">
+                  <i class="fa-solid fa-eye" id="toggleIcon-editPasswordInput"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>စကားဝှက် အတည်ပြုပါ (Confirm)</label>
+              <input type="password" class="form-input" id="editConfirmPasswordInput" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditUser')"
+            data-i18n="btnCancel">မလုပ်တော့ပါ</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btnSave">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= AUTHENTICATION MODAL (LOGIN & REGISTER) ================= -->
+  <div class="auth-overlay" id="authModalOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <button class="modal-close-btn" id="authCloseBtn" style="position: absolute; right: 12px; top: 12px;"
+          onclick="closeModal('authModalOverlay')">&times;</button>
+        <img src="assets/logo.png" alt="Swe Htoo Shu Industrial Logo" class="auth-logo-img">
+        <h2 data-i18n="brandName">ဆွေထူးဆု</h2>
+        <p data-i18n="brandSubtitle">လယ်ယာသုံးစက်ပစ္စည်း ထုတ်လုပ်ရေးနှင့် စီမံခန့်ခွဲမှုစနစ်</p>
+      </div>
+
+      <!-- Auth Tab Switcher -->
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="authTabLoginBtn" onclick="switchAuthTab('login')">
+          <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="authLoginTitle">အကောင့်ဝင်ရန် (Login)</span>
+        </button>
+        <button type="button" class="auth-tab-btn" id="authTabRegisterBtn" onclick="switchAuthTab('register')">
+          <i class="fa-solid fa-user-plus"></i> <span data-i18n="authRegisterTitle">အကောင့်အသစ်ဖွင့်ရန်
+            (Register)</span>
+        </button>
+      </div>
+
+      <div class="auth-body">
+        <!-- 1. LOGIN FORM -->
+        <form class="auth-form" id="authLoginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label data-i18n="usernameOrEmail">အသုံးပြုသူအမည် (သို့) အီးမေးလ်</label>
+            <input type="text" class="form-input" id="loginUsernameInput"
+              placeholder="ဥပမာ- admin သို့မဟုတ် 09451122334" required>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="password">စကားဝှက် (Password)</label>
+            <input type="password" class="form-input" id="loginPasswordInput" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-btn-submit">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> <span data-i18n="btnLogin">အကောင့်ဝင်မည်</span>
+          </button>
+
+          <!-- Quick Demo 1-Click Login Chips (Only shown when already authenticated and switching accounts) -->
+          <div class="demo-login-section" id="demoLoginSection" style="display: none;">
+            <div class="demo-login-title"><i class="fa-solid fa-users"></i> အကောင့် အမြန်ပြောင်းလဲရန် (Quick Switch
+              Account):
+            </div>
+            <div class="demo-chips-grid">
+              <button type="button" class="demo-chip" onclick="handleQuickDemoLogin('admin')">
+                <i class="fa-solid fa-user-shield"></i>
+                <div>
+                  <strong>ဦးစောရဲကိုဦး</strong>
+                  <div style="font-size: 10.5px; opacity: 0.8;">စက်ရုံမှူး (Admin)</div>
+                </div>
+              </button>
+              <button type="button" class="demo-chip" onclick="handleQuickDemoLogin('accountant')">
+                <i class="fa-solid fa-calculator"></i>
+                <div>
+                  <strong>ဒေါ်နန်းမြင့်မိုရ်ဝင်း</strong>
+                  <div style="font-size: 10.5px; opacity: 0.8;">စာရင်းကိုင် (Finance)</div>
+                </div>
+              </button>
+              <button type="button" class="demo-chip" onclick="handleQuickDemoLogin('supervisor')">
+                <i class="fa-solid fa-helmet-safety"></i>
+                <div>
+                  <strong>စောမျိုးချစ်အောင်</strong>
+                  <div style="font-size: 10.5px; opacity: 0.8;">ကြီးကြပ်ရေးမှူး (Prod)</div>
+                </div>
+              </button>
+              <button type="button" class="demo-chip" onclick="handleQuickDemoLogin('sales')">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <div>
+                  <strong>ဦးစောဝင်းလှိုင်</strong>
+                  <div style="font-size: 10.5px; opacity: 0.8;">အရောင်း (Sales)</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 2. REGISTER FORM -->
+        <form class="auth-form" id="authRegisterForm" style="display: none;" onsubmit="handleRegisterSubmit(event)">
+          <div class="form-group">
+            <label data-i18n="fullName">အမည် အပြည့်အစုံ</label>
+            <input type="text" class="form-input" id="regFullNameInput" placeholder="ဥပမာ- ဦးအောင်ဇေယျ" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>အသုံးပြုသူအမည် (Username)</label>
+              <input type="text" class="form-input" id="regUsernameInput" placeholder="ဥပမာ- aungzeya" required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="phone">ဖုန်းနံပါတ်</label>
+              <input type="text" class="form-input" id="regPhoneInput" placeholder="09-xxxxxxxx" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="selectRole">ရာထူး / အခန်းကဏ္ဍ (Role)</label>
+            <select class="form-select" id="regRoleSelect" required>
+              <option value="admin" data-i18n="roleAdmin">စက်ရုံမှူး / Admin (Factory Manager)</option>
+              <option value="accountant" data-i18n="roleAccountant">စာရင်းကိုင် / ဘဏ္ဍာရေး (Accountant)</option>
+              <option value="supervisor" data-i18n="roleSupervisor">စက်ရုံကြီးကြပ်ရေးမှူး (Production Supervisor)
+              </option>
+              <option value="sales" data-i18n="roleSales">အရောင်းကိုယ်စားလှယ် (Sales Officer)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="password">စကားဝှက် (Password)</label>
+              <input type="password" class="form-input" id="regPasswordInput" placeholder="••••••••" minlength="4"
+                required>
+            </div>
+            <div class="form-group">
+              <label data-i18n="confirmPassword">စကားဝှက် အတည်ပြုပါ</label>
+              <input type="password" class="form-input" id="regConfirmPasswordInput" placeholder="••••••••"
+                minlength="4" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-btn-submit">
+            <i class="fa-solid fa-user-plus"></i> <span data-i18n="btnRegister">အကောင့်ဖွင့်မည်</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- App Scripts -->
+  <script src="./js/translations.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+
+</html>
